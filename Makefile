@@ -38,11 +38,11 @@ ecr-push:
 	@echo "$(BLUE)Pushing the Docker image to ECR...$(RESET)"
 	@docker push ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/${ECR_NAMESPACE}/${APP_NAME}:${DOCKER_TAG}
 
-# Should be used within ARM64 environments (e.g., MacOS with M1/M2 chip)
-build-and-push-amd64: deps ecr-login
-	@echo "$(BLUE)Building and pushing Docker image for AMD64 directly to ECR...$(RESET)"
+# Build and push multi-arch image (AMD64 and ARM64)
+build-and-push: deps ecr-login
+	@echo "$(BLUE)Building and pushing Docker image for AMD64 and ARM64 directly to ECR...$(RESET)"
 	@DOCKER_BUILDKIT=1 docker buildx build \
-		--platform linux/amd64 \
+		--platform linux/amd64,linux/arm64 \
 		--file Dockerfile \
 		--tag ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/${ECR_NAMESPACE}/${APP_NAME}:${DOCKER_TAG} \
 		--push .
@@ -59,6 +59,6 @@ release:
 		echo "$(RED)Usage: git checkout element-call-client-v1.0.0 && make release$(RESET)"; \
 		exit 1; \
 	fi; \
-	echo "$(GREEN)Creating Synapse server release build with tag: $$CURRENT_TAG$(RESET)"; \
-	$(MAKE) build-and-push-amd64 DOCKER_TAG=$$CURRENT_TAG; \
-	echo "$(GREEN)Synapse server release $$CURRENT_TAG completed successfully.$(RESET)"
+	echo "$(GREEN)Creating Element Call Client release build with tag: $$CURRENT_TAG$(RESET)"; \
+	$(MAKE) build-and-push DOCKER_TAG=$$CURRENT_TAG; \
+	echo "$(GREEN)Element Call Client release $$CURRENT_TAG completed successfully.$(RESET)"
